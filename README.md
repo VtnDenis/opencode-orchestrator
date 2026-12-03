@@ -23,7 +23,7 @@ Repo is private, requires GitHub CLI authenticated (`gh auth login`).
 Windows (PowerShell):
 
 ```powershell
-gh api repos/VtnDenis/opencode-orchestrator/contents/install.ps1 -H "Accept: application/vnd.github.raw" | iex
+gh api repos/VtnDenis/opencode-orchestrator/contents/install.ps1 -H "Accept: application/vnd.github.raw" | Out-String | iex
 ```
 
 macOS / Linux:
