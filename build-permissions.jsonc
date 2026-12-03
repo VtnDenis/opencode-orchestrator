@@ -1,0 +1,36 @@
+// Optional guard: the primary "build" agent cannot write files from the shell.
+// Merge this "agents" block into your opencode.jsonc (user or project config).
+// Read-only commands are allowed, writes are denied, anything else asks you.
+{
+  "agents": {
+    "build": {
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "shell", "resource": "*git status*", "effect": "allow" },
+        { "action": "shell", "resource": "*git diff*", "effect": "allow" },
+        { "action": "shell", "resource": "*git log*", "effect": "allow" },
+        { "action": "shell", "resource": "*git show*", "effect": "allow" },
+        { "action": "shell", "resource": "*Get-Content*", "effect": "allow" },
+        { "action": "shell", "resource": "*Get-FileHash*", "effect": "allow" },
+        { "action": "shell", "resource": "*Get-ChildItem*", "effect": "allow" },
+        { "action": "shell", "resource": "*Test-Path*", "effect": "allow" },
+        { "action": "shell", "resource": "*Select-String*", "effect": "allow" },
+        { "action": "shell", "resource": "*opencode --version*", "effect": "allow" },
+        { "action": "shell", "resource": "*Set-Content*", "effect": "deny" },
+        { "action": "shell", "resource": "*Add-Content*", "effect": "deny" },
+        { "action": "shell", "resource": "*Clear-Content*", "effect": "deny" },
+        { "action": "shell", "resource": "*Out-File*", "effect": "deny" },
+        { "action": "shell", "resource": "*New-Item*", "effect": "deny" },
+        { "action": "shell", "resource": "*Remove-Item*", "effect": "deny" },
+        { "action": "shell", "resource": "* > *", "effect": "deny" },
+        { "action": "shell", "resource": "*>>*", "effect": "deny" },
+        { "action": "shell", "resource": "*tee *", "effect": "deny" },
+        { "action": "shell", "resource": "*sed -i*", "effect": "deny" },
+        { "action": "shell", "resource": "*-X PUT*", "effect": "deny" },
+        { "action": "shell", "resource": "*-X POST*", "effect": "deny" },
+        { "action": "shell", "resource": "*-X PATCH*", "effect": "deny" },
+        { "action": "shell", "resource": "*-X DELETE*", "effect": "deny" }
+      ]
+    }
+  }
+}
