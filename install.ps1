@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
   throw "GitHub CLI (gh) is required. Install it from https://cli.github.com then run: gh auth login"
 }
-gh auth status *> $null
+cmd /c "gh auth status >nul 2>&1"
 if ($LASTEXITCODE -ne 0) {
   throw "Not authenticated with GitHub. Run: gh auth login"
 }
