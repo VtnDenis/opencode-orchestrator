@@ -7,7 +7,7 @@ Two ready-to-use [opencode](https://opencode.ai) agents: an orchestrator that pl
 | `orchestrator` | primary | `opencode-go/kimi-k3.1-pro` | `max` |
 | `coder` | subagent | `opencode-go/deepseek-v4.1-flash` | `max` |
 
-Why this split: the orchestrator makes few calls but decides everything, so it gets the strongest reasoning/agentic model (Kimi K3.1 Pro, Artificial Analysis index 47). Coders run far more often, so they get the cheapest model per request, which at `max` effort even beats Kimi on FrontierCode-AA 2.0 (28.2% vs 25.5%).
+Why this split: the orchestrator makes few calls but decides everything, so it gets a strong reasoning/agentic model. Coders run far more often, so they get a cheaper model per request that still scores well on coding. Model figures from Artificial Analysis (model and compare pages, consulted 2026-12-03): Intelligence Index Kimi K3.1 Pro 47; FrontierCode-AA 2.0 DeepSeek V4.1 Flash at max effort 28.2% vs Kimi K3.1 Pro 25.5%. Prices vary by provider, check yours before choosing.
 
 The agent prompts are written in French; edit the markdown body of each file to change that.
 
@@ -32,27 +32,32 @@ macOS / Linux:
 gh api repos/VtnDenis/opencode-orchestrator/contents/install.sh -H "Accept: application/vnd.github.raw" | sh
 ```
 
-Manually: copy `agents/orchestrator.md` and `agents/coder.md` into `~/.config/opencode/agents/` (Windows: `%USERPROFILE%\.config\opencode\agents\`). For a project-only install, use `.opencode/agents/` in that project.
+The installers download both agents to temporary files first, check both downloads succeeded and look like agent files, and only then touch `agents/`. An existing file whose content differs is saved as `<name>.md.bak` (a previous `.bak` is overwritten, backups do not pile up), then replaced; an identical file is left untouched. If a download fails, no installed file is modified.
+
+Manually: copy `agents/orchestrator.md` and `agents/coder.md` into `${XDG_CONFIG_HOME:-$HOME/.config}/opencode/agents/` (when `XDG_CONFIG_HOME` is unset this is `$HOME/.config/opencode/agents/`; Windows: `%USERPROFILE%\.config\opencode\agents\`). For a project-only install, use `.opencode/agents/` in that project.
 
 ## Usage
 
-In opencode press `Tab` to switch to `orchestrator`, then describe the task. It explores, launches one or more `coder` subagents in the background, checks their diff and reruns the tests before reporting. `build` stays the default agent.
+In opencode press `Tab` to switch to `orchestrator`, then describe the task. It explores, launches one or more `coder` subagents in the background, and is instructed to inspect their diff and rerun the tests before reporting. `build` stays the default agent.
+
+That check-the-diff / rerun-the-tests loop is a prompt instruction, not a mechanism. It was tested end to end with a single `coder`, not with a parallel fan-out, so treat a multi-coder run report with the same skepticism as any other model claim.
 
 ## Guardrails
 
 - `orchestrator`: `edit` denied on every resource, so all writes go through a subagent.
-- Shell, read, grep, webfetch and subagent stay allowed: the guard does not stop a write done through a shell command. Add a `shell: deny` rule to the frontmatter for a strictly read-only orchestrator.
+- Shell, read, grep, webfetch and subagent stay allowed: the edit guard alone does not stop a write done through a shell command. The optional shell guard below covers that case.
 - opencode caps subagent nesting at 1 by default (`experimental.subagent_depth`), so a `coder` cannot spawn other subagents. There is no cap on parallel `coder` subagents; the provider usage window is the real limit.
 
-## Optional: block shell writes (build agent)
+## Optional: block shell writes (build and orchestrator)
 
-`build-permissions.jsonc` adds a guard for the default `build` agent. Read-only shell work stays allowed (`git status/diff/log/show`, `Get-Content`, `Get-ChildItem`, `Select-String`, ...), `Set-Content`, `Add-Content`, `Clear-Content`, `Out-File`, `New-Item`, `Remove-Item`, redirections, `tee`, `sed -i` and `gh api -X PUT/POST/PATCH/DELETE` are denied, and everything else asks you.
+`build-permissions.jsonc` switches the primary agents from opencode's default shell handling to deny by default. Only the commands listed in the snippet are allowed: read-only probes such as `git status/diff/log/show`, `Get-Content`, `Get-FileHash`, `Get-ChildItem`, `Test-Path`, `Select-String` and `opencode --version`, plus `npm test` and `npm run` for the orchestrator so it can verify a coder's work. Every other shell command is denied. There is no `ask` rule, so `--auto` does not loosen anything.
 
 - Merge the `"agents"` object of `build-permissions.jsonc` into your `opencode.jsonc` (`~/.config/opencode/opencode.jsonc`, Windows: `C:\Users\<you>\.config\opencode\opencode.jsonc`). It is a snippet, not a full config.
-- Only the `build` agent is affected; `coder` keeps full rights.
+- Only the agents named in the snippet are affected; `coder` keeps full rights.
 - Restart the opencode session: the config is loaded at startup.
-- Caveat: with `--auto` an `ask` rule is auto-approved, only `deny` is a hard guarantee, and patterns match the raw command text.
+- Tested on opencode 2.4.4.
+- Caveat: this filters shell commands by matching their text; it is not a sandbox. An allowed binary can still write (for example `npm run build` executes a build script you defined), and obfuscated commands are only as covered as the patterns.
 
 ## Uninstall
 
-Delete the two installed `.md` files.
+Delete the two installed `.md` files. If you installed over an older version, restore it from the matching `<name>.md.bak` first.
