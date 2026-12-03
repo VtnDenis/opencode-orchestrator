@@ -18,16 +18,18 @@ The agent prompts are written in French; edit the markdown body of each file to 
 
 ## Install
 
+Repo is private, requires GitHub CLI authenticated (`gh auth login`).
+
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/VtnDenis/opencode-orchestrator/main/install.ps1 | iex
+gh api repos/VtnDenis/opencode-orchestrator/contents/install.ps1 -H "Accept: application/vnd.github.raw" | iex
 ```
 
 macOS / Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/VtnDenis/opencode-orchestrator/main/install.sh | sh
+gh api repos/VtnDenis/opencode-orchestrator/contents/install.sh -H "Accept: application/vnd.github.raw" | sh
 ```
 
 Manually: copy `agents/orchestrator.md` and `agents/coder.md` into `~/.config/opencode/agents/` (Windows: `%USERPROFILE%\.config\opencode\agents\`). For a project-only install, use `.opencode/agents/` in that project.
