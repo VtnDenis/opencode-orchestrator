@@ -42,6 +42,15 @@ In opencode press `Tab` to switch to `orchestrator`, then describe the task. It 
 - Shell, read, grep, webfetch and subagent stay allowed: the guard does not stop a write done through a shell command. Add a `shell: deny` rule to the frontmatter for a strictly read-only orchestrator.
 - opencode caps subagent nesting at 1 by default (`experimental.subagent_depth`), so a `coder` cannot spawn other subagents. There is no cap on parallel `coder` subagents; the provider usage window is the real limit.
 
+## Optional: block shell writes (build agent)
+
+`build-permissions.jsonc` adds a guard for the default `build` agent. Read-only shell work stays allowed (`git status/diff/log/show`, `Get-Content`, `Get-ChildItem`, `Select-String`, ...), `Set-Content`, `Add-Content`, `Clear-Content`, `Out-File`, `New-Item`, `Remove-Item`, redirections, `tee`, `sed -i` and `gh api -X PUT/POST/PATCH/DELETE` are denied, and everything else asks you.
+
+- Merge the `"agents"` object of `build-permissions.jsonc` into your `opencode.jsonc` (`~/.config/opencode/opencode.jsonc`, Windows: `C:\Users\<you>\.config\opencode\opencode.jsonc`). It is a snippet, not a full config.
+- Only the `build` agent is affected; `coder` keeps full rights.
+- Restart the opencode session: the config is loaded at startup.
+- Caveat: with `--auto` an `ask` rule is auto-approved, only `deny` is a hard guarantee, and patterns match the raw command text.
+
 ## Uninstall
 
 Delete the two installed `.md` files.
