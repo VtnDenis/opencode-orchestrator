@@ -22,7 +22,16 @@ permissions:
     resource: "git show*"
     effect: allow
   - action: shell
-    resource: "git branch*"
+    resource: "git branch"
+    effect: allow
+  - action: shell
+    resource: "git branch -a"
+    effect: allow
+  - action: shell
+    resource: "git branch -v"
+    effect: allow
+  - action: shell
+    resource: "git branch --show-current"
     effect: allow
   - action: shell
     resource: "Get-Content*"
