@@ -1,7 +1,7 @@
 ---
 description: Découpe la demande, délègue l'implémentation aux subagents et vérifie leur travail
 mode: primary
-model: opencode-go/kimi-k3.1-pro#max
+model: opencode-go/glm-5.3#high
 permissions:
   - action: edit
     resource: "*"
