@@ -50,7 +50,7 @@ That check-the-diff / rerun-the-tests loop is a prompt instruction, not a mechan
 
 ## Optional: block shell writes (build and orchestrator)
 
-`build-permissions.jsonc` switches the primary agents from opencode's default shell handling to deny by default. Only the commands listed in the snippet are allowed: read-only probes such as `git status/diff/log/show`, `Get-Content`, `Get-FileHash`, `Get-ChildItem`, `Test-Path`, `Select-String` and `opencode --version`, plus `npm test` and `npm run` for the orchestrator so it can verify a coder's work. Every other shell command is denied. There is no `ask` rule, so `--auto` does not loosen anything.
+`build-permissions.jsonc` switches the primary agents from opencode's default shell handling to deny by default. Only the commands listed in the snippet are allowed: read-only probes such as `git status/diff/log/show`, `git remote -v`, `Get-Content`, `Get-FileHash`, `Get-ChildItem`, `Test-Path`, `Select-String`, `node --version` and `opencode --version`, plus `npm test` and `npm run` for the orchestrator so it can verify a coder's work. The `[Console]::OutputEncoding = [Text.Encoding]::UTF8;` prefix is allowed on its own, because it only fixes console encoding. Every other shell command is denied. There is no `ask` rule, so `--auto` does not loosen anything. A denial is the guard working; the orchestrator prompt tells the model to delegate instead of retrying or investigating.
 
 - Merge the `"agents"` object of `build-permissions.jsonc` into your `opencode.jsonc` (`~/.config/opencode/opencode.jsonc`, Windows: `C:\Users\<you>\.config\opencode\opencode.jsonc`). It is a snippet, not a full config.
 - Only the agents named in the snippet are affected; `coder` keeps full rights.
