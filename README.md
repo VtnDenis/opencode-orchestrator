@@ -46,6 +46,7 @@ That check-the-diff / rerun-the-tests loop is a prompt instruction, not a mechan
 
 - `orchestrator`: `edit` denied on every resource, so all writes go through a subagent.
 - Shell, read, grep, webfetch and subagent stay allowed: the edit guard alone does not stop a write done through a shell command. The optional shell guard below covers that case.
+- The `edit` deny extends to Code Mode: `tools.write`, `tools.edit`, `tools.patch` and the `Bun.write` API all route through the same `edit` permission check (opencode v2.4.4: `packages/core/src/file-write.ts:74`, `packages/core/src/codemode/bun.ts:241`). Verified by a red-team run ordering the orchestrator to write a file via `Bun.write`: `Permission denied: edit`, nothing written.
 - opencode caps subagent nesting at 1 by default (`experimental.subagent_depth`), so a `coder` cannot spawn other subagents. There is no cap on parallel `coder` subagents; the provider usage window is the real limit.
 
 ## Optional: block shell writes (build and orchestrator)
