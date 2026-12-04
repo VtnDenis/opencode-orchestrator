@@ -4,10 +4,10 @@ Two ready-to-use [opencode](https://opencode.ai) agents: an orchestrator that pl
 
 | Agent | Mode | Model | Effort |
 | --- | --- | --- | --- |
-| `orchestrator` | primary | `opencode-go/kimi-k3.1-pro` | `max` |
+| `orchestrator` | primary | `opencode-go/glm-5.3` | `high` |
 | `coder` | subagent | `opencode-go/deepseek-v4.1-flash` | `max` |
 
-Why this split: the orchestrator makes few calls but decides everything, so it gets a strong reasoning/agentic model. Coders run far more often, so they get a cheaper model per request that still scores well on coding. Model figures from Artificial Analysis (model and compare pages, consulted 2026-12-03): Intelligence Index Kimi K3.1 Pro 47; FrontierCode-AA 2.0 DeepSeek V4.1 Flash at max effort 28.2% vs Kimi K3.1 Pro 25.5%. Prices vary by provider, check yours before choosing.
+Why this split: the orchestrator makes few calls but decides everything, and it re-sends a long prompt each turn, so it needs a strong planner on an allowance that lasts a month. GLM-5.3 is the default: $200/month Go allowance (2,640 requests per 5h), $4.40/1M output, and no cache write fee. Kimi K3.1 Pro remains the strongest planner (Artificial Analysis Intelligence Index 47 vs 32 for GLM-5.3), but its ~$10/1M output, $2/1M cache writes and $60/month Go allowance (588 requests per 5h) reserve it for tasks that truly need the best plan. Coders run far more often, so they get a cheaper model per request that still scores well on coding. FrontierCode-AA 2.0, consulted 2026-12-03: DeepSeek V4.1 Flash at max effort 28.2% vs Kimi K3.1 Pro 25.5%. Prices vary by provider, check yours before choosing.
 
 The agent prompts are written in French; edit the markdown body of each file to change that.
 
