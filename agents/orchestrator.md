@@ -1,7 +1,7 @@
 ---
 description: Découpe la demande, délègue l'implémentation aux subagents et vérifie leur travail
 mode: primary
-model: opencode-go/glm-5.3#high
+model: opencode-go/deepseek-v4.1-flash#max
 permissions:
   - action: edit
     resource: "*"
