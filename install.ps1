@@ -1,4 +1,4 @@
-# installs the opencode orchestrator + coder agents into ~/.config/opencode/agents
+# installs the opencode main + orchestrator + coder agents into ~/.config/opencode/agents
 $ErrorActionPreference = "Stop"
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
   throw "GitHub CLI (gh) is required. Install it from https://cli.github.com then run: gh auth login"
@@ -11,8 +11,8 @@ $repo = "repos/VtnDenis/opencode-orchestrator/contents"
 $dir = Join-Path $env:USERPROFILE ".config\opencode\agents"
 $tmp = @{}
 try {
-  # download both files first: a failed download leaves installed agents untouched
-  foreach ($f in @("orchestrator", "coder")) {
+  # download all three files first: a failed download leaves installed agents untouched
+  foreach ($f in @("main", "orchestrator", "coder")) {
     $tmp[$f] = Join-Path ([IO.Path]::GetTempPath()) ("opencode-agent-$f-" + [guid]::NewGuid().ToString("N") + ".md")
     # stdout is redirected to the file as raw bytes, so the UTF-8 body is written untouched
     $p = Start-Process gh -ArgumentList "api $repo/agents/$f.md -H ""Accept: application/vnd.github.raw""" -RedirectStandardOutput $tmp[$f] -NoNewWindow -Wait -PassThru
@@ -23,7 +23,7 @@ try {
     }
   }
   New-Item -ItemType Directory -Force -Path $dir | Out-Null
-  foreach ($f in @("orchestrator", "coder")) {
+  foreach ($f in @("main", "orchestrator", "coder")) {
     $target = Join-Path $dir "$f.md"
     if (Test-Path $target) {
       if ((Get-FileHash $target).Hash -eq (Get-FileHash $tmp[$f]).Hash) { continue }
@@ -33,9 +33,9 @@ try {
     Write-Host "Installed $target"
   }
 } finally {
-  foreach ($f in @("orchestrator", "coder")) {
+  foreach ($f in @("main", "orchestrator", "coder")) {
     if ($tmp[$f] -and (Test-Path $tmp[$f])) { Remove-Item $tmp[$f] -Force }
   }
 }
 Write-Host "Installed in $dir"
-Write-Host "In opencode: Tab to switch to the orchestrator agent."
+Write-Host "In opencode: main is the primary agent, orchestrator runs as its subagent."
