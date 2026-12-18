@@ -1,7 +1,7 @@
 ---
 description: Implémente une tâche de code — édite les fichiers, lance les tests, rapporte ce qu'il a fait
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#max
+model: opencode-go/deepseek-v4.1-flash#high
 ---
 Tu implémentes le brief qu'on te donne, rien de plus.
 

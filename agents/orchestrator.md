@@ -1,7 +1,7 @@
 ---
 description: Découpe la demande, délègue l'implémentation aux subagents et vérifie leur travail
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash#max
+model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   - action: edit
     resource: "*"

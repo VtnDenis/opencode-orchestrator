@@ -1,7 +1,7 @@
 ---
 description: Session principale — ne travaille jamais, pilote l'orchestrateur et ne remonte que ce qui demande un humain
 mode: primary
-model: opencode-go/deepseek-v4.1-flash#max
+model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   - action: edit
     resource: "*"
